@@ -1,65 +1,166 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { CVTailor } from "@/components/cv-tailor";
+import { LanguageToggle } from "@/components/language-toggle";
+import { useLocale } from "@/lib/i18n/use-locale";
+import type { Locale } from "@/lib/i18n/dict";
+import { dict } from "@/lib/i18n/dict";
+
+type Tab = "tailor" | "coverLetter" | "interview";
 
 export default function Home() {
+  const { locale, setLocale, hydrated } = useLocale();
+  const renderLocale: Locale = hydrated ? locale : "es";
+  const t = dict[renderLocale];
+  const [tab, setTab] = useState<Tab>("tailor");
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="mx-auto flex w-full max-w-[1180px] flex-col px-6 sm:px-10 lg:px-14">
+      <header className="pt-10 sm:pt-14">
+        <div
+          className="flex flex-wrap items-center justify-between gap-4 reveal"
+          style={{ animationDelay: "0ms" }}
+        >
+          <p className="smcp text-mute">
+            <span className="text-ink">{t.masthead.issue}</span>
+            <span className="mx-2 text-rule">·</span>
+            <span>{t.masthead.year}</span>
+            <span className="mx-2 text-rule">·</span>
+            <span>{t.masthead.established}</span>
           </p>
+          {hydrated && <LanguageToggle locale={locale} onChange={setLocale} />}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div
+          className="mt-12 sm:mt-16 reveal"
+          style={{ animationDelay: "120ms" }}
+        >
+          <p className="smcp text-accent">— {t.masthead.kicker}</p>
         </div>
+
+        <h1
+          className="display mt-3 text-[18vw] leading-[0.82] sm:text-[148px] lg:text-[176px] reveal"
+          style={{ animationDelay: "200ms" }}
+        >
+          <span className="display-soft">{t.masthead.title1}</span>
+          <span className="text-accent display-italic">/</span>
+          <span className="block sm:inline">{t.masthead.title2}</span>
+        </h1>
+
+        <p
+          className="mt-6 max-w-2xl font-display italic text-xl sm:text-2xl text-ink-soft leading-snug reveal"
+          style={{ animationDelay: "320ms" }}
+        >
+          {t.masthead.tagline}
+        </p>
+
+        <div
+          className="mt-10 h-px w-full bg-rule reveal-fade"
+          style={{ animationDelay: "420ms" }}
+        />
+      </header>
+
+      <nav
+        className="mt-6 flex flex-col gap-2 reveal-fade"
+        style={{ animationDelay: "520ms" }}
+        aria-label="Sections"
+      >
+        {(
+          [
+            { key: "tailor", label: t.tabs.tailor, status: "active", chapter: t.chapters.tailor },
+            {
+              key: "coverLetter",
+              label: t.tabs.coverLetter,
+              status: "soon",
+              chapter: t.chapters.coverLetter,
+            },
+            {
+              key: "interview",
+              label: t.tabs.interview,
+              status: "soon",
+              chapter: t.chapters.interview,
+            },
+          ] as const
+        ).map((item) => {
+          const isActive = tab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setTab(item.key)}
+              className="group flex w-full items-baseline gap-3 py-2 text-left transition"
+            >
+              <span className="font-mono text-xs text-mute w-8 shrink-0 tracking-widest">
+                {item.chapter}.
+              </span>
+              <span
+                className={
+                  "font-display text-2xl sm:text-3xl tracking-tight transition " +
+                  (isActive
+                    ? "text-ink italic"
+                    : "text-ink-soft group-hover:text-ink")
+                }
+                style={{ fontVariationSettings: '"opsz" 144, "SOFT" 30, "WONK" 1' }}
+              >
+                {item.label}
+              </span>
+              <span className="leader" />
+              <span className="smcp text-mute shrink-0">
+                {item.status === "soon" ? t.soon : "—"}
+              </span>
+              <span
+                className={
+                  "smcp shrink-0 transition " +
+                  (isActive ? "text-accent" : "text-mute opacity-0 group-hover:opacity-60")
+                }
+              >
+                ▸
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="mt-10 mb-6 h-px w-full bg-rule" />
+
+      <main className="pb-20 reveal-fade" style={{ animationDelay: "680ms" }}>
+        {tab === "tailor" && <CVTailor locale={renderLocale} />}
+        {tab === "coverLetter" && <ComingSoon locale={renderLocale} which="coverLetter" />}
+        {tab === "interview" && <ComingSoon locale={renderLocale} which="interview" />}
       </main>
+
+      <footer className="border-t border-rule py-8 smcp text-mute flex flex-wrap items-center justify-between gap-3">
+        <span>{t.masthead.kicker}</span>
+        <span>{t.masthead.year}</span>
+      </footer>
     </div>
+  );
+}
+
+function ComingSoon({ locale, which }: { locale: Locale; which: "coverLetter" | "interview" }) {
+  const t = dict[locale];
+  const title = which === "coverLetter" ? t.tabs.coverLetter : t.tabs.interview;
+  const ref = which === "coverLetter" ? "Nº 0002" : "Nº 0003";
+  return (
+    <section className="grid gap-6 lg:grid-cols-[1fr_2fr] py-10">
+      <aside className="space-y-3">
+        <p className="smcp text-mute">{ref}</p>
+        <h2
+          className="font-display text-5xl italic"
+          style={{ fontVariationSettings: '"opsz" 144, "SOFT" 60, "WONK" 1' }}
+        >
+          {title}
+        </h2>
+      </aside>
+      <div className="printpage p-10">
+        <p className="smcp text-accent">{t.soon.toUpperCase()}</p>
+        <p className="mt-4 font-display text-3xl italic text-ink-soft leading-snug">
+          {locale === "es"
+            ? "Este capítulo se está componiendo. Volvé pronto."
+            : "This chapter is being typeset. Check back soon."}
+        </p>
+      </div>
+    </section>
   );
 }
